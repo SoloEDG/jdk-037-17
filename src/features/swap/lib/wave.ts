@@ -39,5 +39,5 @@ export function resolveWave(grid: Grid, depth: number, source: PieceSource, pref
     }
   }
 
-  return { depth, cleared: hits, colors, armorHits, created, triggered, board: settle({ pieces, armor }, source) };
+  return { depth, cleared: hits, colors, armorHits, created, triggered, board: settle({ pieces, armor, miners: grid.miners, blockers: grid.blockers }, source) };
 }

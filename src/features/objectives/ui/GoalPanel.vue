@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Check, Gem, Snowflake } from 'lucide-vue-next';
+import { Check, Gem, HardHat, Snowflake } from 'lucide-vue-next';
 import type { Level, Objective, Tally } from '../../../shared/levels';
 import { objectiveProgress } from '../model/tally';
 
 const props = defineProps<{ level: Level; tally: Tally }>();
 const colorNames = { ruby: '红晶石', amber: '黄晶石', emerald: '绿晶石', sapphire: '蓝晶石', violet: '紫晶石' };
-const describe = (goal: Objective) => 'color' in goal ? colorNames[goal.color] : '霜层';
+const describe = (goal: Objective) => 'color' in goal ? colorNames[goal.color] : 'armor' in goal ? '霜层' : '矿工撤离目标';
 const progress = (goal: Objective) => objectiveProgress(goal, props.tally);
 </script>
 
@@ -15,7 +15,8 @@ const progress = (goal: Objective) => objectiveProgress(goal, props.tally);
     <div v-for="(goal, index) in level.objectives" :key="index" class="goal" :data-testid="'objective-' + index">
       <div class="goal-label">
         <Gem v-if="'color' in goal" :class="goal.color" :size="18" aria-hidden="true" />
-        <Snowflake v-else class="sapphire" :size="18" aria-hidden="true" />
+        <Snowflake v-else-if="'armor' in goal" class="sapphire" :size="18" aria-hidden="true" />
+        <HardHat v-else class="amber" :size="18" aria-hidden="true" />
         <span>{{ describe(goal) }}</span>
         <Check v-if="progress(goal)[0] >= progress(goal)[1]" :size="16" class="emerald" aria-hidden="true" />
         <b>{{ Math.min(...progress(goal)) }} / {{ progress(goal)[1] }}</b>

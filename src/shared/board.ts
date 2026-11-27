@@ -10,12 +10,20 @@ export interface Piece {
   special?: Special;
 }
 
+export interface GridMiner {
+  id: string;
+  index: number;
+}
+
 export interface Grid {
   pieces: (Piece | null)[];
   armor: number[];
+  /** Fixed or temporary cells that ordinary beads may not fall into. */
+  blockers?: number[];
+  miners?: GridMiner[];
 }
 
-export const cellIndex = (x: number, y: number) => y * SIZE + x;
+export const cellIndex = (x: number, y: number, width = SIZE) => y * width + x;
 export const position = (index: number) => ({ x: index % SIZE, y: Math.floor(index / SIZE) });
 export const adjacent = (a: number, b: number) => {
   const left = position(a);

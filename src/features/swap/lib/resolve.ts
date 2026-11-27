@@ -13,7 +13,7 @@ export function playTurn(grid: Grid, from: number, to: number, source: PieceSour
   const pieces = grid.pieces.slice();
   if (!adjacent(from, to) || !pieces[from] || !pieces[to]) return { legal: false, swap: grid };
   [pieces[from], pieces[to]] = [pieces[to], pieces[from]];
-  const swap = { pieces, armor: grid.armor };
+  const swap = { pieces, armor: grid.armor, miners: grid.miners, blockers: grid.blockers };
   const combo = combine(swap, from, to);
   const first = resolveWave(swap, 1, source, [to, from], combo?.cells);
   if (!first) return { legal: false, swap };
@@ -27,6 +27,10 @@ export function playTurn(grid: Grid, from: number, to: number, source: PieceSour
     final = wave.board;
   }
   const reshuffled = waves.length === 64 || !playable(final);
-  if (reshuffled) final = replacePieces(source, final.armor);
+  if (reshuffled) {
+    const replaced = replacePieces(source, final.armor);
+    final = { ...replaced, miners: grid.miners, blockers: grid.blockers };
+    for (const miner of grid.miners ?? []) final.pieces[miner.index] = null;
+  }
   return { legal: true, swap, waves, final, reshuffled, combo: combo?.label ?? null };
 }
